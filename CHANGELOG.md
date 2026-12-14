@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Skip flights with no date, and aircraft with no tail number, aircraft type,
   or category, with a warning for each; a flight with no date used to crash
   the converter.
+- Make `--verbose` take effect: conversion notes are shown only with it, and
+  warnings are always shown.
 
 ## [1.0.0] - 2026-09-15
 

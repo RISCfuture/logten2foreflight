@@ -124,8 +124,7 @@ struct LogTenToForeFlightCommand: AsyncParsableCommand {
   /// 2. Converts it to ForeFlight format using the Converter
   /// 3. Writes the CSV output using the ForeFlight Writer
   mutating func run() async throws {
-    var logger = Logger(label: "codes.tim.LogTenToForeFlight")
-    logger.logLevel = verbose ? .info : .warning
+    bootstrapLogging()
 
     let storeURL = try logtenFile ?? Self.locateDataStore()
     let LTPLogbook = try await LogTen.Reader(
@@ -138,5 +137,14 @@ struct LogTenToForeFlightCommand: AsyncParsableCommand {
       defaultRegulations: defaultRegulations
     ).convert()
     try await Writer(logbook: FFLogbook).write(to: foreflightFile)
+  }
+
+  private func bootstrapLogging() {
+    let level: Logger.Level = verbose ? .info : .warning
+    LoggingSystem.bootstrap { label in
+      var handler = StreamLogHandler.standardError(label: label)
+      handler.logLevel = level
+      return handler
+    }
   }
 }
