@@ -1,5 +1,6 @@
 import CoreData
 package import Foundation
+import Logging
 
 /// Reads a LogTen Pro logbook from its Core Data store.
 ///
@@ -17,6 +18,8 @@ package import Foundation
 /// let logbook = try reader.read()
 /// ```
 package actor Reader {
+  private static let logger = Logger(label: "codes.tim.LogTenToForeFlight.Reader")
+
   let container: NSPersistentContainer
 
   /// Creates a reader for the specified LogTen Pro Core Data store.
@@ -62,5 +65,19 @@ package actor Reader {
     let people = try fetchPeople()
 
     return .init(aircraft: aircraft, flights: flights, people: people)
+  }
+
+  /// Builds a model, or logs a warning and returns `nil` when the LogTen Pro
+  /// record lacks data the conversion needs.
+  func skippingIncomplete<Model>(
+    logMetadata: @autoclosure () -> Logger.Metadata,
+    _ makeModel: () throws(IncompleteRecord) -> Model
+  ) -> Model? {
+    do {
+      return try makeModel()
+    } catch {
+      Self.logger.warning(error.warning, metadata: logMetadata())
+      return nil
+    }
   }
 }

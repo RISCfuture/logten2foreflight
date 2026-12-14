@@ -6,8 +6,8 @@ final class CNAircraft: NSManagedObject {
 
   // MARK: Managed Properties
 
-  @NSManaged var aircraft_aircraftType: CNAircraftType
-  @NSManaged var aircraft_aircraftID: String
+  @NSManaged var aircraft_aircraftType: CNAircraftType?
+  @NSManaged var aircraft_aircraftID: String?
 
   @NSManaged var aircraft_year: Date?
   @NSManaged var aircraft_complex: Bool

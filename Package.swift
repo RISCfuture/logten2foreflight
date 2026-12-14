@@ -36,6 +36,9 @@ let package = Package(
     // Targets can depend on other targets in this package, and on products in packages this package depends on.
     .target(
       name: "LogTen",
+      dependencies: [
+        .product(name: "Logging", package: "swift-log")
+      ],
       resources: [.process("Localizable.xcstrings")],
       swiftSettings: swiftSettings
     ),
@@ -65,6 +68,11 @@ let package = Package(
         .product(name: "ArgumentParser", package: "swift-argument-parser"),
         .product(name: "Logging", package: "swift-log")
       ],
+      swiftSettings: swiftSettings
+    ),
+    .testTarget(
+      name: "LogTenTests",
+      dependencies: ["LogTen"],
       swiftSettings: swiftSettings
     )
   ],

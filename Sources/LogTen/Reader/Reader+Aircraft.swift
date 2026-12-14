@@ -32,21 +32,23 @@ extension Reader {
     let classTitles = try customizationTitles(keyPrefix: "flight_aircraftClass")
     let engineTypeTitles = try customizationTitles(keyPrefix: "flight_engineType")
 
-    return aircraft.map { aircraft in
-      .init(
-        aircraft: aircraft,
-        typeCodeProperty: typeCodeProperty,
-        simTypeProperty: simTypeProperty,
-        dieselProperty: dieselProperty,
-        faaComplexProperty: faaComplexProperty,
-        easaComplexProperty: easaComplexProperty,
-        faaHighPerformanceProperty: faaHighPerformanceProperty,
-        easaSPHPProperty: easaSPHPProperty,
-        categoryTitles: categoryTitles,
-        classTitles: classTitles,
-        engineTypeTitles: engineTypeTitles,
-        easaEquipTypeProperty: easaEquipTypeProperty
-      )
+    return aircraft.compactMap { aircraft in
+      skippingIncomplete(logMetadata: aircraft.logMetadata) { () throws(IncompleteRecord) in
+        try Aircraft(
+          aircraft: aircraft,
+          typeCodeProperty: typeCodeProperty,
+          simTypeProperty: simTypeProperty,
+          dieselProperty: dieselProperty,
+          faaComplexProperty: faaComplexProperty,
+          easaComplexProperty: easaComplexProperty,
+          faaHighPerformanceProperty: faaHighPerformanceProperty,
+          easaSPHPProperty: easaSPHPProperty,
+          categoryTitles: categoryTitles,
+          classTitles: classTitles,
+          engineTypeTitles: engineTypeTitles,
+          easaEquipTypeProperty: easaEquipTypeProperty
+        )
+      }
     }
   }
 

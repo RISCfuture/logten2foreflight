@@ -11,7 +11,7 @@ final class CNFlight: NSManagedObject {
   @NSManaged var flight_flightCrew: CNFlightCrew?
   @NSManaged var flight_flightPassengers: CNFlightPassengers?
 
-  @NSManaged var flight_flightDate: Date
+  @NSManaged var flight_flightDate: Date?
   @NSManaged var flight_actualDepartureTime: Date?
   @NSManaged var flight_takeoffTime: Date?
   @NSManaged var flight_landingTime: Date?

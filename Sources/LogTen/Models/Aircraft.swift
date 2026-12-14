@@ -86,9 +86,11 @@ package struct Aircraft: IdentifiableRecord {
     classTitles: [String: String],
     engineTypeTitles: [String: String],
     easaEquipTypeProperty: KeyPath<CNAircraftType, String?>?
-  ) {
-    type = .init(
-      aircraftType: aircraft.aircraft_aircraftType,
+  ) throws(IncompleteRecord) {
+    guard let tailNumber = aircraft.aircraft_aircraftID else { throw .aircraftWithoutTailNumber }
+    guard let aircraftType = aircraft.aircraft_aircraftType else { throw .aircraftWithoutType }
+    type = try .init(
+      aircraftType: aircraftType,
       typeCodeProperty: typeCodeProperty,
       simTypeProperty: simTypeProperty,
       categoryTitles: categoryTitles,
@@ -96,7 +98,7 @@ package struct Aircraft: IdentifiableRecord {
       engineTypeTitles: engineTypeTitles,
       easaEquipTypeProperty: easaEquipTypeProperty
     )
-    tailNumber = aircraft.aircraft_aircraftID
+    self.tailNumber = tailNumber
     year = {
       guard let year = aircraft.aircraft_year else { return nil }
       let components = Calendar.current.dateComponents(in: zulu, from: year)

@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Build, test, and release on the Xcode 27 runner image.
 - Rename the command struct so it no longer collides with the module's documentation page.
 
+### Fixed
+
+- Skip flights with no date, and aircraft with no tail number, aircraft type,
+  or category, with a warning for each; a flight with no date used to crash
+  the converter.
+
 ## [1.0.0] - 2026-09-15
 
 ### Added

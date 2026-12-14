@@ -23,23 +23,26 @@ extension Reader {
     let toweredProperty = try? placeCustomAttribute(for: toweredField)
 
     return flights.compactMap { flight in
-      guard
-        let aircraft = aircraft.first(where: {
-          $0.tailNumber == flight.flight_aircraft?.aircraft_aircraftID
-        })
-      else {
-        return nil
+      guard let flightAircraft = flight.flight_aircraft else { return nil }
+      return skippingIncomplete(logMetadata: flight.logMetadata) { () throws(IncompleteRecord) in
+        guard
+          let aircraft = aircraft.first(where: {
+            $0.tailNumber == flightAircraft.aircraft_aircraftID
+          })
+        else {
+          throw .flightWithoutConvertibleAircraft
+        }
+        return try Flight(
+          flight: flight,
+          aircraft: aircraft,
+          nightFullStopProperty: nightFullStopProperty,
+          proficiencyProperty: proficiencyProperty,
+          safetyPilotProperty: safetyPilotProperty,
+          examinerProperty: examinerProperty,
+          toweredProperty: toweredProperty,
+          refresherTrainingProperty: refresherTrainingProperty
+        )
       }
-      return .init(
-        flight: flight,
-        aircraft: aircraft,
-        nightFullStopProperty: nightFullStopProperty,
-        proficiencyProperty: proficiencyProperty,
-        safetyPilotProperty: safetyPilotProperty,
-        examinerProperty: examinerProperty,
-        toweredProperty: toweredProperty,
-        refresherTrainingProperty: refresherTrainingProperty
-      )
     }
   }
 

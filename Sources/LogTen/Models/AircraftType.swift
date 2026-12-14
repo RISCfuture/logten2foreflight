@@ -67,13 +67,15 @@ package struct AircraftType: IdentifiableRecord {
     classTitles: [String: String],
     engineTypeTitles: [String: String],
     easaEquipTypeProperty: KeyPath<CNAircraftType, String?>?
-  ) {
+  ) throws(IncompleteRecord) {
+    guard let categoryKey = aircraftType.aircraftType_category?.logTenProperty_key else {
+      throw .aircraftTypeWithoutCategory
+    }
     id = aircraftType.aircraftType_type
     typeCode = aircraftType[keyPath: typeCodeProperty] ?? aircraftType.aircraftType_type
     make = aircraftType.aircraftType_make
     model = aircraftType.aircraftType_model
 
-    let categoryKey = aircraftType.aircraftType_category.logTenProperty_key
     category = Category.from(title: categoryTitles[categoryKey])
 
     `class` = {

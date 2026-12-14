@@ -226,7 +226,8 @@ package struct Flight: Record {
     examinerProperty: KeyPath<CNFlightCrew, CNPerson?>,
     toweredProperty: KeyPath<CNPlace, String?>?,
     refresherTrainingProperty: KeyPath<CNFlight, String?>?
-  ) {
+  ) throws(IncompleteRecord) {
+    guard let date = flight.flight_flightDate else { throw .flightWithoutDate }
     self.aircraft = aircraft
     approaches = (flight.flight_flightApproaches?.approaches ?? [])
       .map { .init(approach: $0, toweredProperty: toweredProperty) }
@@ -243,7 +244,7 @@ package struct Flight: Record {
     passengers = (flight.flight_flightPassengers?.passengers ?? [])
       .compactMap { .init(person: $0) }
 
-    date = flight.flight_flightDate
+    self.date = date
     out = flight.flight_actualDepartureTime
     off = flight.flight_takeoffTime
     on = flight.flight_landingTime

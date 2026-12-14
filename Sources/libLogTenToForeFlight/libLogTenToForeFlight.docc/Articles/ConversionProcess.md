@@ -96,6 +96,16 @@ The converter throws errors for missing required information:
 - Missing simulator type for simulator categories
 - Unsupported category or engine type values
 
+### Incomplete Records
+
+The reader skips a record, and logs a warning that identifies it, when LogTen
+Pro leaves out data the export can't do without:
+
+- A flight with no date
+- An aircraft with no tail number or no aircraft type
+- An aircraft whose type has no category
+- A flight whose aircraft was skipped
+
 ### Logging
 
 The converter uses Swift Logging to report decisions and warnings:
