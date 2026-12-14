@@ -3,11 +3,13 @@ import LogTen
 import Testing
 
 @MainActor
-@Suite(.enabled(if: SyntheticLogbook.isAvailable, "Requires LogTen Pro’s managed object model"))
 struct `Reading incomplete records` {
-  @Test(arguments: Gap.allCases)
-  func `skips the incomplete record and keeps the rest`(_ gap: Gap) async throws {
-    let logbook = try SyntheticLogbook()
+  @Test(arguments: Gap.allCases, SyntheticLogbook.Schema.available)
+  func `skips the incomplete record and keeps the rest`(
+    _ gap: Gap,
+    schema: SyntheticLogbook.Schema
+  ) async throws {
+    let logbook = try SyntheticLogbook(schema: schema)
     logbook.addFlight(in: logbook.addAircraft(tailNumber: "N10000"))
     logbook.addFlight(in: logbook.addAircraft(with: gap), hasDate: gap != .flightWithoutDate)
 

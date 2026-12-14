@@ -1,25 +1,18 @@
 import CoreData
 import Foundation
 import LogTen
+import Testing
 
-/// A throwaway LogTen Pro store built from the managed object model of the
-/// installed LogTen Pro app, holding made-up records.
+/// A throwaway LogTen Pro store holding made-up records.
 ///
 /// The store starts with the customization properties the reader requires;
 /// tests add aircraft and flights, then call ``read()``.
 @MainActor
 final class SyntheticLogbook {
-  nonisolated static let modelURL = URL.applicationDirectory.appending(
-    path: "LogTen.app/Contents/Resources/CNLogBookDocument.momd"
-  )
-
-  nonisolated static var isAvailable: Bool {
-    FileManager.default.fileExists(atPath: modelURL.path(percentEncoded: false))
-  }
-
   private static let flightDate = Date(timeIntervalSince1970: 1_577_836_800)
 
   private let directory: URL
+  private let modelURL: URL
   private let model: NSManagedObjectModel
   private let context: NSManagedObjectContext
 
@@ -30,11 +23,12 @@ final class SyntheticLogbook {
 
   private var storeURL: URL { directory.appending(path: "LogTenCoreDataStore.sql") }
 
-  init() throws {
+  init(schema: Schema) throws {
     directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
 
-    guard let model = NSManagedObjectModel(contentsOf: Self.modelURL) else {
+    modelURL = try schema.modelURL(in: directory)
+    guard let model = NSManagedObjectModel(contentsOf: modelURL) else {
       throw CocoaError(.fileReadCorruptFile)
     }
     self.model = model
@@ -87,7 +81,7 @@ final class SyntheticLogbook {
   /// Saves the store and reads it back with the LogTen Pro reader.
   func read() async throws -> Logbook {
     try context.save()
-    return try await Reader(storeURL: storeURL, modelURL: Self.modelURL).read()
+    return try await Reader(storeURL: storeURL, modelURL: modelURL).read()
   }
 
   private func addRequiredCustomizationProperties() {
@@ -117,5 +111,44 @@ final class SyntheticLogbook {
 
   isolated deinit {
     try? FileManager.default.removeItem(at: directory)
+  }
+
+  /// The managed object model a synthetic store is built from.
+  enum Schema: CaseIterable, Sendable, CustomTestStringConvertible {
+    /// Generated from the reader's Core Data classes; available everywhere.
+    case standIn
+    /// The model inside the installed LogTen Pro app.
+    case logTenPro
+
+    private static let logTenProModelURL = URL.applicationDirectory.appending(
+      path: "LogTen.app/Contents/Resources/CNLogBookDocument.momd"
+    )
+
+    /// The schemas this machine can build a store from.
+    static var available: [Self] {
+      allCases.filter { $0 != .logTenPro || isLogTenProInstalled }
+    }
+
+    private static var isLogTenProInstalled: Bool {
+      FileManager.default.fileExists(atPath: logTenProModelURL.path(percentEncoded: false))
+    }
+
+    var testDescription: String {
+      switch self {
+        case .standIn: "stand-in schema"
+        case .logTenPro: "LogTen Pro schema"
+      }
+    }
+
+    fileprivate func modelURL(in directory: URL) throws -> URL {
+      switch self {
+        case .standIn:
+          let url = directory.appending(path: "StandIn.mom")
+          try StandInSchema.write(to: url)
+          return url
+        case .logTenPro:
+          return Self.logTenProModelURL
+      }
+    }
   }
 }
